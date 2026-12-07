@@ -1,0 +1,66 @@
+#!/usr/bin/env python
+"""
+Download a W&B artifact and print the content of its file.
+
+Run with:  python use_artifact.py --artifact_name zen_of_python:latest
+"""
+import argparse
+import logging
+import pathlib
+import wandb
+
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)-15s %(message)s")
+logger = logging.getLogger()
+
+
+def go(args: argparse.Namespace) -> None:
+    """
+    Fetch an artifact from the ``exercise_1`` project and print its content.
+
+    Starts a W&B run with job type ``use_file`` and declares the artifact as
+    an input of that run, so W&B tracks the lineage. Then downloads the
+    artifact's file and prints it.
+
+    Parameters
+    ----------
+    args : argparse.Namespace
+        Parsed command-line arguments with the attribute:
+        - ``artifact_name`` (str): artifact name and version, e.g.
+          ``zen_of_python:v0`` or ``zen_of_python:latest``.
+
+    Raises
+    ------
+    ValueError
+        If the artifact contains more than one file, since
+        ``Artifact.file()`` expects exactly one.
+    """
+
+    logger.info("Creating run in project exercise_1")
+    run = wandb.init(project="exercise_1", job_type="use_file")
+
+    logger.info("Getting artifact")
+    artifact = run.use_artifact(args.artifact_name)
+
+    logger.info("Artifact content:")
+    filepath = artifact.file()
+
+    with open(filepath, "r") as fp:
+        content = fp.read()
+
+    print(content)
+
+
+if __name__ == "__main__":
+
+    parser = argparse.ArgumentParser(
+        description="Use an artifact from W&B", fromfile_prefix_chars="@"
+    )
+
+    parser.add_argument(
+        "--artifact_name", type=str, help="Name and version of W&B artifact", required=True
+    )
+
+    args = parser.parse_args()
+
+    go(args)

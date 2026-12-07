@@ -1,0 +1,24 @@
+[project]
+name = "building-a-reproducible-model-workflow-code"
+version = "0.1.0"
+description = "This course empowers the students to be more efficient, effective, and productive in modern, real-world ML projects by adopting best practices around reproducible workflows. In particular, it teaches the fundamentals of MLOps and how to: a) create a clean, organized, reproducible, end-to-end machine learning pipeline from scratch using MLflow b) clean and validate the data using pytest c) track experiments, code, and results using GitHub and Weights & Biases d) select the best-performing model for production and e) deploy a model using MLflow. Along the way, it also touches on other technologies like Kubernetes, Kubeflow, and Great Expectations and how they relate to the content of the class."
+authors = [
+    {name = "Dan"}
+]
+requires-python = "3.14.2"
+dependencies = [
+    "wandb (==0.31.0)",
+    "weave (==0.54.1)",
+    "ipykernel (==7.4.0)",
+    "requests (==2.34.2)",
+    "mlflow (==3.18.0)",
+    "hydra-core (==1.3.8)",
+    "pandas (==3.1.1)",
+    "seaborn (==0.13.2)",
+    "scikit-learn (==1.9.1)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"

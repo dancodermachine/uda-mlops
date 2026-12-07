@@ -1,0 +1,11 @@
+name: pipeline
+
+entry_points:
+  main:
+    parameters:
+      hydra_options:
+        description: Hydra parameters to override
+        type: str
+        default: ''
+    command: >-
+      poetry run python main.py $(echo {hydra_options})
