@@ -1,0 +1,1 @@
+*/10 * * * * cd project && /home/codespace/.cache/pypoetry/virtualenvs/ml-model-scoring-and-monitoring-project-oRNrRmxW-py3.14/bin/python fullprocess.py >> project/fullprocess.log 2>&1

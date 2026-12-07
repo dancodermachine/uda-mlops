@@ -1,0 +1,88 @@
+{
+  "/prediction": {
+    "filepath": "testdata/testdata.csv",
+    "predictions": [
+      0,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "/scoring": {
+    "f1_score": 0.5714285714285714
+  },
+  "/summarystats": {
+    "summary_statistics": [
+      [
+        "lastmonth_activity",
+        165.65384615384616,
+        73.0,
+        284.0332293669447
+      ],
+      [
+        "lastyear_activity",
+        1502.923076923077,
+        955.0,
+        2192.6449584568304
+      ],
+      [
+        "number_of_employees",
+        26.884615384615383,
+        14.0,
+        31.353885785435814
+      ],
+      [
+        "exited",
+        0.5769230769230769,
+        1.0,
+        0.5038314736557788
+      ]
+    ]
+  },
+  "/diagnostics": {
+    "execution_time_seconds": {
+      "ingestion": 0.0036766070002158813,
+      "training": 0.003733061999810161
+    },
+    "missing_data_percent": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "dependencies": [
+      {
+        "module": "pandas",
+        "installed_version": "3.1.1",
+        "latest_version": "3.1.1"
+      },
+      {
+        "module": "scikit-learn",
+        "installed_version": "1.9.1",
+        "latest_version": "1.9.1"
+      },
+      {
+        "module": "matplotlib",
+        "installed_version": "3.11.2",
+        "latest_version": "3.11.2"
+      },
+      {
+        "module": "fastapi",
+        "installed_version": "0.165.0",
+        "latest_version": "0.165.0"
+      },
+      {
+        "module": "uvicorn",
+        "installed_version": "0.54.0",
+        "latest_version": "0.54.0"
+      },
+      {
+        "module": "requests",
+        "installed_version": "2.34.2",
+        "latest_version": "2.34.2"
+      }
+    ]
+  }
+}
