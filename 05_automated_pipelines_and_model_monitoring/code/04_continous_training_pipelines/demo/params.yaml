@@ -1,0 +1,37 @@
+model:
+  name: baptle/FinBERT_market_based
+  # Headlines are at most 29 tokens, so 32 truncates nothing; 128 padded every
+  # headline 4x longer, wasting RAM and time.
+  max_length: 32
+
+dataset:
+  name: baptle/financial_headlines_market_based
+  text_column: "Title"
+  label_column: "Global Sentiment"
+  num_samples: 400
+  val_split: 0.2
+  seed: 42
+
+training:
+  learning_rate: 2.0e-5
+  # Lowered from 16 to fit in codespace RAM (with 8 or 16, FinBERT training
+  # was stopped with "Terminated" when memory ran low).
+  batch_size: 4
+  num_epochs: 3
+  max_steps: -1
+
+paths:
+  model_candidate: outputs/model_candidate
+  model_output: outputs/model
+
+
+validation:
+  accuracy_threshold: 0.40
+
+mlflow:
+  tracking_uri: http://127.0.0.1:5000
+  experiment_name: finbert-ci-training
+  model_artifact_name: finbert-model
+  tags:
+    stage: dev
+    dataset: financial-headlines

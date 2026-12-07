@@ -1,0 +1,153 @@
+# CI/CD pipeline for the beans-api service.
+# Four sequential jobs: lint -> quality-check -> build -> deploy.
+# To be picked up by GitHub Actions, this file must live in .github/workflows/
+name: CI/CD Pipeline
+
+# Trigger: run the workflow on every push to the main branch
+on:
+  push:
+    branches:
+    - main
+
+# Resource names used throughout the workflow (must match what exists in AWS)
+env:
+  ECR_REPOSITORY: beans-api         # ECR repository that stores the images
+  TASK_DEFINITION: beans-api        # ECS task definition family
+  CONTAINER_NAME: beans-api         # container name inside the task definition
+  ECS_SERVICE: beans-api-service    # ECS service to update
+  ECS_CLUSTER: beans-api-cluster    # ECS cluster the service runs in
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Lint job: check the Python source files for style and quality issues
+  # ---------------------------------------------------------------------------
+  lint:
+    # Runs on a GitHub-hosted Ubuntu runner (a fresh VM for every run)
+    runs-on: ubuntu-latest
+    steps:
+      # Pull down the repository code onto the runner
+      - uses: actions/checkout@v4
+      # Install Python 3.12 on the runner
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Install the ruff linter and run it against the source files.
+      # Any lint error makes ruff exit non-zero, which fails the job.
+      - run: pip install ruff
+      - run: ruff check main.py quality_check.py
+
+  # ---------------------------------------------------------------------------
+  # Quality-check job: run the model quality gate (quality_check.py)
+  # ---------------------------------------------------------------------------
+  quality-check:
+    runs-on: ubuntu-latest
+    # Only runs once lint succeeds
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Cache pip downloads between runs. The key is the hash of
+      # requirements-quality.txt, so the cache is rebuilt only when that file changes.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-deepchecks-${{ hashFiles('requirements-quality.txt') }}
+      # Cache the downloaded HuggingFace model, keyed by the model name,
+      # so it isn't downloaded again on every run
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-beans-vit
+      # Install the dependencies the quality check needs
+      - run: pip install -r requirements-quality.txt
+      # Run the quality gate. If the script exits with a non-zero status code,
+      # the job fails and the pipeline stops (nothing gets built or deployed).
+      - name: Run Deepchecks quality gate
+        env:
+          TOKENIZERS_PARALLELISM: "false"   # silence HuggingFace tokenizer warnings
+        run: python quality_check.py
+
+  # ---------------------------------------------------------------------------
+  # Build job: build the Docker image and push it to ECR
+  # ---------------------------------------------------------------------------
+  build:
+    runs-on: ubuntu-latest
+    # Only runs after both lint and quality-check succeed
+    needs: [lint, quality-check]
+    steps:
+      - uses: actions/checkout@v4
+      # Authenticate to AWS using secrets stored in the repository settings
+      # (Settings > Secrets and variables > Actions)
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      # Log in to ECR using the predefined amazon-ecr-login action
+      # (an action is a reusable building block, so we don't write the login ourselves)
+      - name: Login to ECR
+        uses: aws-actions/amazon-ecr-login@v2
+      # Build and push the image. The registry URI comes from the ECR_REGISTRY
+      # secret instead of being hardcoded.
+      - name: Build and push image
+        env:
+          ECR_REGISTRY: ${{ secrets.ECR_REGISTRY }}
+        run: |
+          # Unique tag: first 8 characters of the commit SHA + a timestamp
+          # (e.g. "abc12345-1714000000"), so every image is traceable to its commit
+          IMAGE_TAG="${GITHUB_SHA:0:8}-$(date +%s)"
+          IMAGE_URI="$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+
+          # Build the image and push it with the unique tag (permanent build record)
+          docker build -t $IMAGE_URI .
+          docker push $IMAGE_URI
+
+          # Push the same image again as "latest": this is the tag the deploy job uses
+          docker tag $IMAGE_URI $ECR_REGISTRY/$ECR_REPOSITORY:latest
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
+
+  # ---------------------------------------------------------------------------
+  # Deploy job: roll out the new image to the beans-api ECS service
+  # ---------------------------------------------------------------------------
+  deploy:
+    runs-on: ubuntu-latest
+    # Only runs once the build job completes successfully
+    needs: build
+    steps:
+      # Each job runs on its own fresh runner, so we authenticate to AWS again
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      # Download the current task definition: the one running in production right now
+      - name: Download current task definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition ${{ env.TASK_DEFINITION }} \
+            --query taskDefinition > task-definition.json
+      # Render a new task definition: update the beans-api container definition
+      # to use the new :latest image
+      - name: Render ECS task definition
+        id: task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: task-definition.json
+          container-name: ${{ env.CONTAINER_NAME }}
+          image: ${{ secrets.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
+      # Deploy to ECS: register the new task definition and update the service.
+      # wait-for-service-stability makes the job wait until the new tasks are
+      # running and healthy (the job fails if they never stabilize).
+      - name: Deploy to ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.task-def.outputs.task-definition }}
+          service: ${{ env.ECS_SERVICE }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true

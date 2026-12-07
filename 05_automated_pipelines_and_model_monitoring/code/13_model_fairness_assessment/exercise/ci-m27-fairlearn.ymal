@@ -1,0 +1,76 @@
+# CI pipeline: run a fairness gate on the trained model, and deploy only if it passes.
+# Two sequential jobs: fairness-check -> deploy.
+name: Fairness Check
+
+# Trigger: run on pushes to main, but only when files in module-27-fairlearn/ change
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "module-27-fairlearn/**"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Fairness-check job: evaluate the model's fairness metrics and fail if they
+  # exceed the allowed thresholds
+  # ---------------------------------------------------------------------------
+  fairness-check:
+    # Runs on a GitHub-hosted Ubuntu runner (a fresh VM for every run)
+    runs-on: ubuntu-latest
+    # Every "run" step in this job executes inside this folder
+    defaults:
+      run:
+        working-directory: module-27-fairlearn/solution
+
+    steps:
+      # Pull down the repository code onto the runner
+      - uses: actions/checkout@v4
+
+      # Install Python 3.12 on the runner
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Cache pip downloads between runs. The key is the hash of requirements.txt,
+      # so the cache is rebuilt only when that file changes.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-fairlearn-${{ hashFiles('module-27-fairlearn/solution/requirements.txt') }}
+
+      # Install the dependencies the fairness check needs
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Run the fairness gate against the pre-trained model artifacts
+      # (model.joblib, X_test.npy, y_test.npy, sf_test.csv), which must be
+      # generated locally and committed to the repo. check_fairness.py exits
+      # with status 1 if demographic parity or equalized odds difference is
+      # above its threshold (0.10), which fails the job and blocks deployment.
+      - name: Run fairness gate
+        run: python check_fairness.py
+
+      # Upload fairness_report.json as a downloadable artifact on the run's page.
+      # if: always() makes this step run even when the fairness gate fails,
+      # so you can still see why it failed.
+      - name: Upload fairness report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fairness-report
+          # Full path from the repo root: working-directory only applies to "run" steps
+          path: module-27-fairlearn/solution/fairness_report.json
+
+  # ---------------------------------------------------------------------------
+  # Deploy job: only runs if the fairness-check job passes
+  # ---------------------------------------------------------------------------
+  deploy:
+    runs-on: ubuntu-latest
+    needs: fairness-check
+    steps:
+      # TODO: Add deployment steps here
+      # Placeholder: replace with real deployment steps (e.g. build, push and
+      # deploy the model as in the CI/CD lesson)
+      - name: Deploy model
+        run: echo "Fairness checks passed... deploying model."

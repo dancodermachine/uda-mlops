@@ -44,3 +44,11 @@ Horizontal scaling increases capacity by adding more server instances and distri
 * **Throughput**: Requests per second. For high-volume apps.
 
 Your choice of infrastructure will depend on the performance you need. You must balance **latency** (how long it takes to respond to one request) with **throughput** (how many requests you can handle per second).
+
+## 5. Key Terms
+* **FastAPI**: A modern, high-performance Python web framework used to build the model-serving API exposed by the container.
+* **Docker**: A platform for developing, shipping, and running applications in containers, which package up code and all its dependencies.
+* **AWS Elastic Container Service (ECS)**: A fully managed container orchestration service from Amazon Web Services that makes it easy to run, stop, and manage Docker containers on a cluster.
+* **AWS Fargate**: A serverless compute engine for containers that works with Amazon ECS, allowing you to run containers without having to manage servers or clusters.
+* **Right-sizing**: The process of matching container resource allocations, such as CPU and memory, to the actual workload demands to optimize for cost and performance.
+* **StepScaling autoscaling**: A cloud computing feature that automatically adjusts the number of running container tasks in defined steps based on real-time workload metrics.

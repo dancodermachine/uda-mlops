@@ -1,0 +1,108 @@
+# CI/CD pipeline: build the Docker image, push it to ECR, then deploy it to ECS.
+name: Deploy and Verify
+
+# Trigger: run the workflow on every push to these branches
+on:
+  push:
+    branches:
+    - main
+    - content
+
+# Names shared by both jobs (must match the resources created in AWS)
+env:
+  ECR_REPOSITORY: ner-api         # ECR repository that stores the images
+  TASK_DEFINITION: ner-api        # ECS task definition family
+  CONTAINER_NAME: ner-api         # container name inside the task definition
+  ECS_SERVICE: ner-api-service    # ECS service to update
+  ECS_CLUSTER: ner-api-cluster    # ECS cluster the service runs in
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Build job: build the Docker image and push it to ECR
+  # ---------------------------------------------------------------------------
+  build:
+    # Runs on a GitHub-hosted Ubuntu runner (a fresh VM for every run)
+    runs-on: ubuntu-latest
+    steps:
+      # Checkout: pull down the repository code onto the runner
+      - uses: actions/checkout@v4
+
+      # Configure AWS credentials: authenticate using secrets stored in the
+      # repository settings (Settings > Secrets and variables > Actions)
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      # Log in to ECR: uses the predefined amazon-ecr-login action.
+      # An action is the smallest reusable building block in a workflow:
+      # instead of writing the login logic ourselves, we reuse an existing one.
+      - name: Login to ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # Build and push the image
+      - name: Build and push image
+        env:
+          ECR_REGISTRY: ${{ secrets.ECR_REGISTRY }}
+        run: |
+          # Unique tag: first 8 characters of the commit SHA + a timestamp.
+          # Every image gets a permanent, traceable tag, so you always know
+          # exactly which commit produced which image.
+          IMAGE_TAG="${GITHUB_SHA:0:8}-$(date +%s)"
+          IMAGE_URI="$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+
+          # Build the image and push it with the unique tag (permanent build record)
+          docker build -t $IMAGE_URI .
+          docker push $IMAGE_URI
+
+          # Push the same image again as "latest": this is the tag the deploy job uses
+          docker tag $IMAGE_URI $ECR_REGISTRY/$ECR_REPOSITORY:latest
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
+
+  # ---------------------------------------------------------------------------
+  # Deploy job: roll out the new image to the ECS service
+  # ---------------------------------------------------------------------------
+  deploy:
+    runs-on: ubuntu-latest
+    # Only runs once the build job completes successfully
+    needs: build
+    steps:
+      # Each job runs on its own fresh runner, so we authenticate to AWS again
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      # Download the current task definition: the one running in production right now
+      - name: Download current task definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition ${{ env.TASK_DEFINITION }} \
+            --query taskDefinition > task-definition.json
+
+      # Render a new task definition: the render-task-definition action
+      # swaps in the URI of the newly built image
+      - name: Render ECS task definition with latest image
+        id: task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: task-definition.json
+          container-name: ${{ env.CONTAINER_NAME }}
+          image: ${{ secrets.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
+
+      # Deploy to ECS: register the new task definition and update the service.
+      # wait-for-service-stability makes the job wait until the new tasks are
+      # running and healthy (the job fails if they never stabilize).
+      - name: Deploy to ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.task-def.outputs.task-definition }}
+          service: ${{ env.ECS_SERVICE }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true

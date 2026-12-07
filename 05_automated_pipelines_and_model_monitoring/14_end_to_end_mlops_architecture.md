@@ -51,3 +51,9 @@ Regardless of the chosen architecture, production MLOps systems rely on four cor
 This provides a systematic and reliable way to manage the infrastructure supporting an end-to-end MLOps system.
 
 ![Infrastructure as Code](imgs/32_infrastructure_as_code.png)
+
+## 3. Key Terms
+* **Amazon SageMaker Pipelines**: A continuous integration and continuous delivery (CI/CD) service for ML that automates the different steps of your ML workflow, including data preparation, model training, and deployment.
+* **Conditional Registration**: A step in a SageMaker Pipeline that automatically registers a model to the Model Registry only if it meets a predefined performance metric, such as a minimum accuracy score.
+* **SageMaker Model Registry**: A central repository to catalog, version, and manage your ML models, track their metadata, and approve them for deployment.
+* **SageMaker Endpoint**: A fully managed and scalable environment for hosting ML models to serve real-time predictions

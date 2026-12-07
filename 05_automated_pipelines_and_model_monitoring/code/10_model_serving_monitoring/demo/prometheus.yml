@@ -1,0 +1,16 @@
+# Prometheus configuration: what to scrape (collect metrics from) and how often.
+# Mounted into the Prometheus container by docker-compose.yml.
+
+# Defaults that apply to every scrape job below
+global:
+  scrape_interval: 15s    # pull metrics from each target every 15 seconds
+  scrape_timeout: 10s     # give up on a scrape if the target takes longer than 10 seconds
+
+# List of scrape jobs: each job is a set of targets to collect metrics from
+scrape_configs:
+  - job_name: ner-api     # label attached to these metrics (shows up as job="ner-api")
+    static_configs:
+      # The NER API, reached through the host machine's port 8000.
+      # Prometheus requests http://host.docker.internal:8000/metrics
+      # (/metrics is the default path when none is given).
+      - targets: ["host.docker.internal:8000"]

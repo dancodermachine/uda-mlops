@@ -1,0 +1,19 @@
+#TODO Create a Prometheus configuration file that scrapes metrics
+#from the FastAPI app's /metrics endpoint every 15 seconds
+
+# Prometheus configuration: what to scrape (collect metrics from) and how often.
+# Mounted into the Prometheus container by docker-compose.yml.
+
+# Defaults that apply to every scrape job below
+global:
+  scrape_interval: 15s    # pull metrics from each target every 15 seconds
+
+# List of scrape jobs: each job is a set of targets to collect metrics from
+scrape_configs:
+  - job_name: beans-api   # label attached to these metrics (shows up as job="beans-api")
+    static_configs:
+      # The Beans API, reached through the host machine's port 8000.
+      # Prometheus requests http://host.docker.internal:8000/metrics
+      # (/metrics is the default path when none is given; the instrumentator
+      # in main.py serves the metrics there).
+      - targets: ["host.docker.internal:8000"]

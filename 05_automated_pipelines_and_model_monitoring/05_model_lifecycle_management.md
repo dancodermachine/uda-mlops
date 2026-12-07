@@ -32,3 +32,10 @@ Promotion should be driven by automated quality gates that compare a candidate m
 ![Model Promotion](imgs/11_model_promotion.png)
 
 If an issue arises post-deployment, a rollback is as simple as moving the alias back to the previous version, providing a fast and reliable recovery.
+
+## 4. Key Terms:
+* **Model Registry**: A centralized repository for managing the lifecycle of machine learning models, from development to deployment and retirement.
+* **Model Version**: A specific, trained instance of a registered model, complete with its own artifacts, metrics, and parameters.
+* **Alias**: A mutable, named pointer to a specific model version that indicates its current stage, such as @dev or @staging or @production.
+* **Model Promotion**: The process of moving a model version through different lifecycle stages, often involving automated validation and performance checks.
+* **Continuous Deployment**: An automated practice that allows new model versions that pass all checks to be released into a production environment with minimal manual intervention.

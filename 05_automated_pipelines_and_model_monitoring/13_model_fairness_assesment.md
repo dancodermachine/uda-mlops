@@ -45,3 +45,11 @@ If a model exceeds the specified threshold, deployment is automatically blocked,
 Tools:
 * Fairlearn
 * IBM AI Fairness 360
+
+## 4. Key Terms
+* **Fairlearn**: An open-source Python library used to assess and mitigate fairness issues in ML models.
+* **Sensitive attributes**: Features in a dataset, such as race, gender, or age, that could be a basis for unfair treatment or disparate outcomes.
+* **MetricFrame**: A Fairlearn class that allows you to calculate performance metrics for a model across different subgroups defined by sensitive attributes.
+* **Demographic parity**: A fairness metric that is met if a model's predictions are independent of a sensitive attribute, meaning selection rates are equal across groups.
+* **Equalized odds**: A fairness metric that is met if a model has equal true positive rates and equal false positive rates across different subgroups.
+* **Fairness gates**: Automated checks in a deployment pipeline that block a model from being promoted to production if it fails to meet predefined fairness criteria.

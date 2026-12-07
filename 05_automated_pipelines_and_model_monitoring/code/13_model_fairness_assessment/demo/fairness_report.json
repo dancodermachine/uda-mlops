@@ -1,0 +1,32 @@
+{
+  "sensitive_attribute": "race",
+  "overall_accuracy": 0.8666109855556647,
+  "demographic_parity_difference": 0.026737567836651065,
+  "equalized_odds_difference": 0.23863636363636365,
+  "by_group": {
+    "accuracy": {
+      "AfricanAmerican": 0.8631,
+      "Asian": 0.9274,
+      "Caucasian": 0.8651,
+      "Hispanic": 0.8811,
+      "Other": 0.8683,
+      "Unknown": 0.9176
+    },
+    "precision": {
+      "AfricanAmerican": 0.8277,
+      "Asian": 0.9164,
+      "Caucasian": 0.827,
+      "Hispanic": 0.8599,
+      "Other": 0.8286,
+      "Unknown": 0.8977
+    },
+    "recall": {
+      "AfricanAmerican": 0.8631,
+      "Asian": 0.9274,
+      "Caucasian": 0.8651,
+      "Hispanic": 0.8811,
+      "Other": 0.8683,
+      "Unknown": 0.9176
+    }
+  }
+}

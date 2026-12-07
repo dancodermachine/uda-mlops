@@ -1,0 +1,34 @@
+[project]
+name = "04-continous-training-pipelines"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Dan"}
+]
+requires-python = ">=3.14,<3.16"  # prefect supports Python <3.16
+dependencies = [
+    "torch (>=2.15.0,<3.0.0)",
+    "transformers (>=5.24.1,<6.0.0)",
+    "datasets (>=5.2.0,<6.0.0)",
+    "mlflow (>=3.18.0,<4.0.0)",
+    "graphene (>=3.3,<4)",
+    "prefect (>=3.9.5,<4.0.0)",
+    "pandas (<3)",
+    "pyyaml (>=6.0.4,<7.0.0)",
+    "scikit-learn (>=1.9.1,<2.0.0)"
+]
+
+
+[tool.poetry]
+package-mode = false  # scripts only, not a package: install dependencies only
+
+[[tool.poetry.source]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+priority = "explicit"
+
+[tool.poetry.dependencies]
+torch = {source = "pytorch-cpu"}
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"

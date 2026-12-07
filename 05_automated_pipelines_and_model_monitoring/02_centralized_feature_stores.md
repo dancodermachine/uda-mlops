@@ -22,3 +22,14 @@ Both stores are populated using the same feature computation logic, helping main
 A feature store also supports **point-in-time joins**, which retrieve feature values as they existed at a specific historical moment.
 
 ![Point-in-time Joins](imgs/05_point_in_time_joins.png)
+
+## 3. Key Terms
+* **Feast**: An open-source feature store used to manage, store, and serve features for machine learning models.
+* **Feature Store**: A centralized system that manages the entire lifecycle of features, from definition and storage to serving and monitoring.
+* **Entity**: A unique business object, such as a user or a product, that features are associated with.
+* **Data Source**: A pointer to raw feature data, such as a file or a database table, that Feast can ingest.
+* **Feature View**: A logical grouping of features from one or more data sources, often associated with an entity.
+* **Point-in-time Correctness**: The principle of ensuring that when building a training dataset, you only use feature values that were available at the time of the event, preventing data leakage.
+* **Materialization**: The process of computing and loading feature values from an offline store into an online store for low-latency access.
+* **Online Store**: A low-latency database used to serve the latest feature values for real-time model inference.
+* **Offline Store**: A high-throughput data store, like a data warehouse or data lake, used for storing historical feature data and generating training datasets.

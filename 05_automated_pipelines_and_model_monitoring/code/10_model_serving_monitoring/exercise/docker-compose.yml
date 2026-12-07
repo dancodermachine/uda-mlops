@@ -1,0 +1,61 @@
+# Local monitoring stack: the Beans API + Prometheus (collects metrics) + Grafana (dashboards).
+# Start everything with: docker compose up --build
+services:
+  # ---------------------------------------------------------------------------
+  # Beans API: the image classifier being monitored (exposes metrics at /metrics)
+  # ---------------------------------------------------------------------------
+  beans-api:
+    build: .                        # build the image from the Dockerfile in this folder
+    ports:
+      - "8000:8000"                 # host:container -> API at http://localhost:8000
+    environment:
+      - PYTHONUNBUFFERED=1          # print logs immediately instead of buffering them
+      - TRANSFORMERS_OFFLINE=1      # don't download at runtime; the model is already in the image (see Dockerfile)
+      - TOKENIZERS_PARALLELISM=false  # silence HuggingFace tokenizer parallelism warnings
+    networks:
+      - monitoring
+
+  # ---------------------------------------------------------------------------
+  # Prometheus: scrapes (pulls) metrics from the API at a fixed interval and stores them
+  # ---------------------------------------------------------------------------
+  prometheus:
+    image: prom/prometheus:latest   # official prebuilt image, nothing to build
+    ports:
+      - "9090:9090"                 # Prometheus UI at http://localhost:9090
+    volumes:
+      # Mount our config file over the default one; it defines what to scrape and how often
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    depends_on:
+      - beans-api                   # start the API container first
+    extra_hosts:
+      # Make "host.docker.internal" point to the host machine, so Prometheus can
+      # reach the API through the host's port 8000 (the target in prometheus.yml)
+      - "host.docker.internal:host-gateway"
+    networks:
+      - monitoring
+
+  # ---------------------------------------------------------------------------
+  # Grafana: builds dashboards on top of the metrics stored in Prometheus
+  # ---------------------------------------------------------------------------
+  grafana:
+    image: grafana/grafana:latest   # official prebuilt image
+    ports:
+      - "3000:3000"                 # Grafana UI at http://localhost:3000
+    environment:
+      # Login for the Grafana UI (fine for a local demo; never use these in production)
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    depends_on:
+      - prometheus                  # start Prometheus first
+    extra_hosts:
+      # Lets Grafana reach Prometheus via http://host.docker.internal:9090 when
+      # adding it as a data source (http://prometheus:9090 also works on this network)
+      - "host.docker.internal:host-gateway"
+    networks:
+      - monitoring
+
+# Shared network so the containers can talk to each other by service name
+# (e.g. http://beans-api:8000, http://prometheus:9090)
+networks:
+  monitoring:
+    driver: bridge                  # standard single-host Docker network

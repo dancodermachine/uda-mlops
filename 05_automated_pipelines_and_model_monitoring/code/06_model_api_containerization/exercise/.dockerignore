@@ -1,0 +1,11 @@
+evaluate.py
+__pycache__
+*.pyc
+# MLflow server data (the container loads the model from the server instead)
+mlflow.db
+mlartifacts
+mlruns
+# Local Poetry project and docs (the image installs from requirements.txt)
+pyproject.toml
+poetry.lock
+README.md

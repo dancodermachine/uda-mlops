@@ -41,3 +41,12 @@ Monitoring these signals helps identify potential model performance degradation 
 * Prometheus
 * Loki
 * Grafana
+
+## 4. Key Terms
+* **FastAPI**: A modern, high-performance web framework for building APIs with Python.
+* **Prometheus**: An open-source systems monitoring and alerting toolkit that collects metrics at regular intervals and stores them as time-series data.
+* **Grafana**: An open-source platform for monitoring and observability that allows you to query, visualize, alert on, and understand your metrics.
+* **Instrumentation**: The process of adding code to an application to generate and expose monitoring data, such as metrics.
+* **Metrics Endpoint**: A specific URL path on an application that exposes its collected metrics in a format that monitoring systems like Prometheus can understand.
+* **Standard API Metrics**: Common performance indicators for a web service, such as request latency, error rates, and request counts.
+* **Custom Model Metrics**: Application-specific metrics that provide insight into the behavior of a machine learning model, such as prediction confidence scores or the distribution of predicted classes.

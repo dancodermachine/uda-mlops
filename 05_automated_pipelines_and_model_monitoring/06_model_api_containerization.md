@@ -71,3 +71,11 @@ COPY . .
 # Command to run the API server when the container starts
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "80"]
 ```
+
+## 5. Key Terms
+* **Docker**: A platform that enables you to develop, ship, and run applications inside isolated environments called containers.
+* **Dockerfile**: A text file containing a series of instructions on how to build a specific Docker image.
+* **Docker Image**: A lightweight, standalone, and executable software package that includes everything needed to run a piece of software, including the code, a runtime, libraries, environment variables, and config files.
+* **Container**: A running instance of a Docker image. It is an isolated environment where your application executes.
+* **FastAPI**: A modern, high-performance web framework for building APIs with Python, commonly used to serve machine learning models.
+* **MLflow Model Registry**: A centralized store in MLflow for managing the full lifecycle of registered model versions, including staging and production deployment.

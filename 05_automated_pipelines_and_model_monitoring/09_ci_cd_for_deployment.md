@@ -81,3 +81,16 @@ Automated rollback needs:
 2. A stable version still deployed and ready to receive traffic.
 
 ![Automated Rollback](imgs/25_automated_rollback.png)
+
+## 6. Key Terms
+* **Workflow**: A configurable, automated process made up of one or more jobs, defined in a YAML file inside a repository's `.github/workflows` directory.
+* **Job**: A set of steps in a workflow that execute on the same runner; jobs can depend on other jobs using `needs:` to control execution order.
+* **Step**: A single task within a job, such as running a shell command or invoking a reusable GitHub Action.
+* **GitHub-hosted runner**: A virtual machine provided by GitHub, specified via `runs-on:`, that executes a job's steps.
+* **Continuous Integration (CI)**: The practice of automatically building, linting, and testing code changes as they are pushed, so problems are caught early.
+* **Continuous Deployment (CD)**: The practice of automatically deploying code that has passed all CI checks to a production environment.
+* **Deepchecks quality gate**: A workflow step that runs Deepchecks' `train_test_validation` vision suite against a model to check for issues like label drift before allowing the pipeline to continue.
+* **Label drift**: A shift in the distribution of labels between a model's training data and evaluation data, used here as the gating metric for the quality check.
+* **Amazon Elastic Container Registry (ECR)**: A managed AWS service for storing and versioning the Docker images your `build` job produces.
+* **Amazon Elastic Container Service (ECS)**: A managed AWS container orchestration service that runs and maintains your deployed application based on a task definition.
+* **Task definition**: A JSON blueprint describing how a containerized application should run on ECS, including image, resources, and networking.

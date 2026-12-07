@@ -33,3 +33,8 @@ It is **model-agnostic**, meaning it can be applied to different types of machin
 * Real-time explanations where speed is important.
 * Rapid debugging of individual predictions.
 * Exploratory analysis of model behavior.
+
+## 3. Key Terms
+* **SHAP**: An acronym for SHapley Additive exPlanations, a game-theory-based method used to explain the output of any ML model by quantifying the contribution of each feature to a prediction.
+* **Model Explainability**: The practice of understanding and interpreting the results and predictions of machine learning models, making their decision-making processes transparent to humans.
+* **Token-level Explanations**: A technique in natural language processing that assigns an importance score to each token (word or subword) in an input, indicating its influence on the model's final prediction.

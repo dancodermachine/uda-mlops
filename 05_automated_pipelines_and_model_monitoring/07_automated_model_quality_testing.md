@@ -16,3 +16,11 @@ A **model quality gate** is an automated checkpoint in an MLOps deployment pipel
 ![Model Quality Gate](image-1.png)
 
 ![Heavy Checks - Promotion Time](image-2.png)
+
+## 3. Key Terms
+* **Deepchecks**: An open-source Python package for validating machine learning models and data, enabling comprehensive testing and monitoring.
+* **Test Suite**: A collection of individual checks or tests, run together to provide a holistic evaluation of a model's quality or data integrity.
+* **Quality Gate**: An automated checkpoint in an ML Ops pipeline that enforces quality standards, preventing models that fail specific tests from advancing to the next stage.
+* **Champion/Challenger Model**: A validation scheme where a new model (the challenger) is tested against the currently deployed production model (the champion) to determine if it offers superior performance.
+* **ML Ops Pipeline**: An automated workflow that orchestrates the steps of building, testing, deploying, and monitoring machine learning models.
+* **Prefect**: A workflow orchestration tool used to build, run, and monitor data pipelines, including ML Ops pipelines.

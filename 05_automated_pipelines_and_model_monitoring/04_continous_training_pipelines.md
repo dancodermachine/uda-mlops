@@ -34,3 +34,11 @@ This process prevents lower-performing models from reaching users while allowing
 Building models is only a fraction of the challenge. Maintaining their intelligence over time is the real work. Continous training is what separates a model that was deployed from a model that is maintained. You are building a system that learns, adapts and improves.
 
 ![Maintained Models](imgs/09_maintained_models.png)
+
+Key Terms:
+* **Continuous Training (CT)**: The automated process of retraining machine learning models to adapt to new data and changing environments.
+* **Prefect**: A workflow orchestration tool used to build, run, and monitor data pipelines, particularly for complex, event-driven workflows.
+* **Prefect Flow**: The main container for your workflow logic in Prefect, which is composed of individual tasks with defined dependencies.
+* **Prefect Task**: A single function or unit of work within a Prefect flow, representing a distinct step like data loading, model training, or validation.
+* **Prefect Deployment**: A configuration that defines how a flow should be executed, including its schedule, triggers, and infrastructure settings.
+* **Champion Model**: The currently deployed, best-performing model that serves as a benchmark for evaluating newly trained challenger models.
