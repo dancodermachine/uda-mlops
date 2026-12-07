@@ -1,0 +1,20 @@
+[project]
+name = "clean-code-principles-code"
+version = "0.1.0"
+description = "Develop skills that are essential for deploying production machine learning models. First, you will put your coding best practices on auto-pilot by learning how to use PyLint and AutoPEP8. Then you will further expand your git and GitHub skills to work with teams. Finally, you will learn best practices associated with testing and logging used in production settings in order to ensure your models can stand the test of time."
+authors = [
+    {name = "Dan"}
+]
+license = "-"
+requires-python = "==3.14.2"
+dependencies = [
+    "numpy (==2.5.4)",
+    "pandas (==3.1.1)",
+    "pytest (==9.2.0)",
+    "requests (==2.34.2)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
